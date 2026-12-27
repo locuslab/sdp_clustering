@@ -141,17 +141,20 @@ int idx_cmp(const void *px, const void *py)
 
 // ------------- randomization utils -------------------
 
+// Keep using the POSIX stream seeded by init_random_seed.
+struct PosixRandom {
+    using result_type = uint32_t;
+    static constexpr result_type min() { return 0; }
+    static constexpr result_type max() { return 0x7fffffffU; }
+    result_type operator()() const { return random(); }
+};
+
 void randperm(int *perm, int k)
 {
     for (int i=0; i<k; i++)
         perm[i] = i;
 
-    for(int i=0; i<k; i++){
-        int j = (int)random() % (k-i);
-        int t = perm[i];
-        perm[i] = perm[j];
-        perm[j] = t;
-    }
+    std::shuffle(perm, perm + k, PosixRandom{});
 }
 
 void randpick(SparsePair *buf, int n, float *g, float off)
